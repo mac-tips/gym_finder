@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Gym Finder Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            max-width: 900px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid #ccc;
+            margin-right: 6px;
+            margin-top: 6px;
+            font-size: 0.9em;
+        }
+
+        a {
+            color: #0b66c3;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .top {
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+
+        .muted {
+            color: #666;
+        }
+
+        .back {
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top">
+        <div>
+            <h1>Results</h1>
+            <div class="muted">
+                Center: {{ location }} · Radius: {{ radius_miles }} mi · Min score: {{ min_score }}
+            </div>
+            <a class="back" href="/">← New search</a>
+        </div>
+        <div class="muted">
+            Must-have: {{ must_have|join(", ") if must_have else "None" }}<br />
+            Nice-to-have: {{ nice_to_have|join(", ") if nice_to_have else "None" }}
+        </div>
+    </div>
+
+    {% if results|length == 0 %}
+    <div class="card">
+        No results matched. Try increasing radius or reducing must-have keywords.
+    </div>
+    {% endif %}
+
+    {% for r in results %}
+    <div class="card">
+        <h2 style="margin:0 0 6px 0;">
+            {{ r.name }}
+            <span class="muted" style="font-size:0.85em;">
+                · {{ r.tags["_distance_miles"] }} mi · score {{ r.score }}
+            </span>
+        </h2>
+
+        {% if r.address %}
+        <div class="muted">{{ r.address }}</div>
+        {% endif %}
+
+        <div class="row" style="margin-top:10px;">
+            <div>
+                <strong>Map:</strong>
+                <a target="_blank"
+                    href="https://www.openstreetmap.org/?mlat={{ r.lat }}&mlon={{ r.lon }}#map=17/{{ r.lat }}/{{ r.lon }}">
+                    OpenStreetMap
+                </a>
+                ·
+                <a target="_blank" href="https://www.google.com/maps/search/?api=1&query={{ r.lat }},{{ r.lon }}">
+                    Google Maps
+                </a>
+            </div>
+
+            {% if r.website %}
+            <div><strong>Website:</strong> <a target="_blank" href="{{ r.website }}">{{ r.website }}</a></div>
+            {% endif %}
+
+            {% if r.phone %}
+            <div><strong>Phone:</strong> {{ r.phone }}</div>
+            {% endif %}
+        </div>
+
+        {% if r.matched and r.matched|length > 0 %}
+        <div style="margin-top:10px;">
+            <strong>Matched:</strong>
+            {% for m in r.matched %}
+            <span class="pill">{{ m }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</body>
+
+</html>

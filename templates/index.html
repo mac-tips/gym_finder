@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Gym Finder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            max-width: 900px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row>div {
+            flex: 1;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+
+        .error {
+            background: #ffe5e5;
+            border: 1px solid #ffb3b3;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .hint {
+            color: #666;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Gym Finder</h1>
+    <p class="hint">
+        Uses OpenStreetMap data. Tip: for best results, try "Charlotte, NC" or a full address.
+    </p>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <div class="card">
+        <form method="POST" action="/search">
+            <label>Location (address, city/state, or zip)</label>
+            <input name="location" placeholder="e.g., Silver Spring, MD" required />
+
+            <div class="row">
+                <div>
+                    <label>Radius (miles)</label>
+                    <input name="radius_miles" type="number" min="1" max="50" step="0.5" value="5" />
+                </div>
+                <div>
+                    <label>Minimum score</label>
+                    <input name="min_score" type="number" min="0" max="100" value="0" />
+                    <div class="hint">Higher = stricter filtering</div>
+                </div>
+                <div>
+                    <label>Max results</label>
+                    <input name="max_results" type="number" min="5" max="100" value="25" />
+                </div>
+            </div>
+
+            <label>Must-have keywords (comma or newline separated)</label>
+            <textarea name="must_have" rows="3" placeholder="e.g., turf, sled"></textarea>
+            <div class="hint">All must-have keywords must appear in the gym’s public info (name/description/website
+                field).</div>
+
+            <label>Nice-to-have keywords (comma or newline separated)</label>
+            <textarea name="nice_to_have" rows="3"
+                placeholder="e.g., powerlifting, CrossFit, Olympic, sauna"></textarea>
+
+            <button type="submit">Find gyms</button>
+        </form>
+    </div>
+
+    <div class="hint">
+        Note: Some gyms won’t list “turf” or “sled” in public OSM tags, so keyword filtering can miss places.
+        If you want higher accuracy, we can add Google Places or Yelp API support (needs an API key).
+    </div>
+</body>
+
+</html>
