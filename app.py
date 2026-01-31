@@ -178,7 +178,7 @@ def search():
     max_results = int(request.form.get("max_results", "25") or "25")
 
     if not location:
-        return render_template("index.html", error="Please enter a location (city/state or an address).")
+        return render_template("index.html", error="Please enter a location for looking for a gym (city/state or an address).")
 
     must_have = split_keywords(must_have_raw)
     nice_to_have = split_keywords(nice_to_have_raw)
